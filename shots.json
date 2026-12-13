@@ -1,0 +1,10 @@
+{
+  "width": 1280,
+  "height": 800,
+  "shots": [
+    { "file": "1-combat-cover.jpg", "query": "?shot=cover&seed=7" },
+    { "file": "2-route-map.jpg", "query": "?shot=map&seed=7" },
+    { "file": "3-boss-redline.jpg", "query": "?shot=boss&seed=7" },
+    { "file": "4-draft-reward.jpg", "query": "?shot=reward&seed=7" }
+  ]
+}
