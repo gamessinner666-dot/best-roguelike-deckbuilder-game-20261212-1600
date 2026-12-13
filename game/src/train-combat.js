@@ -245,6 +245,21 @@ export function playCardFromHand(run, combat, handIdx, targetUid, rng, audio) {
   combat.cardsPlayedThisTurn += 1;
   combat.heroLunge = 0.22;
 
+  // Card Mastery ("Tempered"): playing a card 3 times permanently tempers it (+2 dmg or +2 block)!
+  card.playCount = (card.playCount ?? 0) + 1;
+  if (!card.tempered && card.playCount >= 3) {
+    card.tempered = true;
+    if (card.damage) card.damage += 2;
+    if (card.block) card.block += 2;
+    const masterRef = run.deck.find((c) => c.uid === card.uid);
+    if (masterRef && !masterRef.tempered) {
+      masterRef.tempered = true;
+      if (masterRef.damage) masterRef.damage += 2;
+      if (masterRef.block) masterRef.block += 2;
+    }
+    spawnPopup(combat, positions.get('hero') ?? CAR_BOUNDS[combat.heroCar].center, 224, '★ TEMPERED!', '#FFE08A', 1.15);
+  }
+
   const heroX = positions.get('hero') ?? CAR_BOUNDS[combat.heroCar].center;
 
   // Car shift / Dash

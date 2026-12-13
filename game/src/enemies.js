@@ -187,11 +187,13 @@ export function spawnEncounter(act, kind, rng) {
 export function rollEnemyIntent(enemy, heroCar) {
   const def = ENEMY_DEFS[enemy.id];
   const raw = def.intents[enemy.intentIndex % def.intents.length];
+  const nextRaw = def.intents[(enemy.intentIndex + 1) % def.intents.length];
   enemy.intentIndex = (enemy.intentIndex + 1) % def.intents.length;
   const intent = { ...raw };
   if (intent.targetHeroCar) {
     intent.targetCar = heroCar;
   }
   enemy.intent = intent;
+  enemy.nextIntent = { ...nextRaw };
   return intent;
 }

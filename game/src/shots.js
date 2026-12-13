@@ -14,7 +14,16 @@ export function applyDeterministicShot(run, shotName, seed = 7) {
   run.maxHp = 74;
   run.gold = 148;
   run.act = 1;
-  run.relics = ['brass_firebox', 'coupling_pin', 'cast_iron_bell'];
+  run.relics = ['brass_firebox', 'coupling_pin', 'cast_iron_bell', 'safety_valve', 'canyon_compass'];
+  run.deck = [
+    ...run.deck,
+    makeCardInstance('coal_shove', true),
+    makeCardInstance('redline_cleave', false),
+    makeCardInstance('boiler_bulkhead', false),
+    makeCardInstance('grapple_vault', false),
+    makeCardInstance('overclocked_pistons', false),
+    makeCardInstance('conductors_whistle', false),
+  ];
   run.map = generateRailwayMap(1, rng);
 
   // Advance 2 cleared stations so the map shows real progress
@@ -42,24 +51,29 @@ export function applyDeterministicShot(run, shotName, seed = 7) {
         uid: 101, id: 'canyon_sapper', name: 'Canyon Sapper', sprite: 'sapper', isBoss: false,
         car: 1, hp: 20, maxHp: 36, block: 0, scald: 3, rattled: 0, soot: 0,
         intent: { kind: 'car_blast', val: 14, targetCar: 0, label: 'Blast Car 1' },
+        nextIntent: { kind: 'attack', val: 8, scald: 2, label: 'Fuse Toss' },
         hurtFlash: 0, lunge: 0, alive: true,
       },
       {
         uid: 102, id: 'rail_bandit', name: 'Rail Bandit', sprite: 'bandit', isBoss: false,
         car: 2, hp: 28, maxHp: 28, block: 0, scald: 0, rattled: 0, soot: 0,
         intent: { kind: 'attack', val: 9, label: 'Revolver Shot' },
+        nextIntent: { kind: 'attack', val: 6, hits: 2, label: 'Fan Hammer' },
         hurtFlash: 0, lunge: 0, alive: true,
       },
       {
         uid: 103, id: 'armored_brakeman', name: 'Armored Brakeman', sprite: 'brakeman', isBoss: false,
         car: 2, hp: 34, maxHp: 38, block: 6, scald: 0, rattled: 0, soot: 0,
         intent: { kind: 'block', val: 10, label: 'Iron Shutter' },
+        nextIntent: { kind: 'attack', val: 12, label: 'Coupling Slam' },
         hurtFlash: 0, lunge: 0, alive: true,
       },
     ];
+    const shoveCard = makeCardInstance('coal_shove', true);
+    shoveCard.tempered = true;
     combat.hand = [
       makeCardInstance('steam_dash', false),
-      makeCardInstance('coal_shove', true),
+      shoveCard,
       makeCardInstance('pressure_vent', false),
       makeCardInstance('cinder_shot', false),
       makeCardInstance('overclocked_pistons', false),
@@ -88,6 +102,7 @@ export function applyDeterministicShot(run, shotName, seed = 7) {
         uid: 201, id: bossDef.id, name: bossDef.name, sprite: 'dreadnought', isBoss: true,
         car: 2, hp: 112, maxHp: 145, block: 14, scald: 5, rattled: 2, soot: 0,
         intent: { kind: 'boss_barrage', val: 8, hits: 2, blastVal: 14, targetCar: 1, label: 'Broadside + Car 2' },
+        nextIntent: { kind: 'car_blast', val: 22, label: 'Mortar Salvo' },
         hurtFlash: 0, lunge: 0, alive: true,
       },
     ];

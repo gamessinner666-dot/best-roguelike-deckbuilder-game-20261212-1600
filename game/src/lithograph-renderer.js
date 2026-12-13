@@ -59,10 +59,10 @@ export function drawTopHud(ctx, run, hitZones) {
   ctx.fillStyle = '#9B6B18';
   ctx.fillText(`● ${run.gold}G`, 536, 22);
 
-  // Brass Relic Medallions (up to 6 sockets)
-  const relStart = 652;
-  for (let i = 0; i < Math.min(6, Math.max(4, run.relics.length)); i++) {
-    const cx = relStart + i * 40;
+  // Brass Relic Medallions (up to 6 sockets with distinct 2-tone vector icons)
+  const relStart = 648;
+  for (let i = 0; i < Math.min(6, Math.max(5, run.relics.length)); i++) {
+    const cx = relStart + i * 38;
     const cy = 22;
     const relId = run.relics[i];
     ctx.beginPath();
@@ -74,10 +74,34 @@ export function drawTopHud(ctx, run, hitZones) {
     ctx.stroke();
     if (relId) {
       const def = RELIC_MAP.get(relId);
-      ctx.fillStyle = '#261A13';
-      ctx.font = '800 12px "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(def ? def.name[0] : '★', cx, cy + 1);
+      ctx.save();
+      ctx.strokeStyle = '#261A13';
+      ctx.lineWidth = 1.6;
+      if (relId === 'brass_firebox' || relId === 'cinder_lamp') {
+        ctx.fillStyle = '#B83223';
+        ctx.beginPath(); ctx.moveTo(cx, cy - 8); ctx.quadraticCurveTo(cx + 7, cy - 1, cx + 4, cy + 7); ctx.lineTo(cx - 4, cy + 7); ctx.quadraticCurveTo(cx - 7, cy - 1, cx, cy - 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFE484'; ctx.beginPath(); ctx.arc(cx, cy + 2, 3, 0, Math.PI * 2); ctx.fill();
+      } else if (relId === 'coupling_pin' || relId === 'oiled_piston') {
+        ctx.lineWidth = 2.3;
+        ctx.beginPath(); ctx.ellipse(cx - 3.5, cy, 4.5, 3, -0.4, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx + 3.5, cy, 4.5, 3, 0.4, 0, Math.PI * 2); ctx.stroke();
+      } else if (relId === 'cast_iron_bell') {
+        ctx.fillStyle = '#256B66';
+        ctx.beginPath(); ctx.arc(cx, cy - 1, 6.5, Math.PI, 0); ctx.lineTo(cx + 8, cy + 6); ctx.lineTo(cx - 8, cy + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFE484'; ctx.beginPath(); ctx.arc(cx, cy + 7, 2.2, 0, Math.PI * 2); ctx.fill();
+      } else if (relId === 'safety_valve' || relId === 'pressure_drum') {
+        ctx.fillStyle = '#FAF2DE'; ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#B83223'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 5, cy - 4); ctx.stroke();
+      } else if (relId === 'canyon_compass' || relId === 'brass_sight') {
+        ctx.fillStyle = '#2B4F7D'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFE484';
+        ctx.beginPath(); ctx.moveTo(cx, cy - 6); ctx.lineTo(cx + 3, cy); ctx.lineTo(cx, cy + 6); ctx.lineTo(cx - 3, cy); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = '#B83223';
+        ctx.beginPath(); ctx.moveTo(cx - 5, cy - 6); ctx.lineTo(cx + 5, cy - 6); ctx.lineTo(cx + 2, cy + 7); ctx.lineTo(cx - 2, cy + 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
       hitZones.push({ kind: 'relic', relic: def, x: cx - 14, y: cy - 14, w: 28, h: 28 });
     }
   }
@@ -131,7 +155,7 @@ function drawCanyonBackdrop(ctx, t, isSunset) {
   ctx.fillStyle = sunGrad;
   ctx.fillRect(16, 44, 1248, 420);
 
-  // Far Canyon Mesas (Parallax Layer 1)
+  // Far Canyon Mesas (Parallax Layer 1) with sedimentary rock strata & cast shadows
   const scrollFar = (t * 14) % 1280;
   ctx.fillStyle = isSunset ? '#8B4A4A' : '#C88563';
   for (let rep = -1; rep <= 1; rep++) {
@@ -144,13 +168,31 @@ function drawCanyonBackdrop(ctx, t, isSunset) {
     ctx.lineTo(ox + 1280, 440);
     ctx.closePath();
     ctx.fill();
+    // Horizontal sedimentary strata lines
+    ctx.fillStyle = isSunset ? 'rgba(64,28,36,0.22)' : 'rgba(148,78,52,0.20)';
+    ctx.fillRect(ox + 94, 288, 178, 7);
+    ctx.fillRect(ox + 574, 272, 214, 9);
+    ctx.fillRect(ox + 1038, 304, 158, 7);
+    ctx.fillStyle = isSunset ? '#8B4A4A' : '#C88563';
   }
 
-  // Mid Terracotta Bluffs (Parallax Layer 2)
+  // Subtle Diagonal Sun-Shaft Wash from upper-right sun
+  ctx.save();
+  const shaft = ctx.createLinearGradient(960, 60, 460, 480);
+  shaft.addColorStop(0, isSunset ? 'rgba(255,214,132,0.16)' : 'rgba(255,246,214,0.18)');
+  shaft.addColorStop(1, 'rgba(255,246,214,0)');
+  ctx.fillStyle = shaft;
+  ctx.beginPath();
+  ctx.moveTo(840, 44); ctx.lineTo(1060, 44); ctx.lineTo(660, 510); ctx.lineTo(360, 510);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Mid Terracotta Bluffs (Parallax Layer 2) + Angled Cast Cliff Shadows
   const scrollMid = (t * 36) % 1280;
-  ctx.fillStyle = isSunset ? '#6E352E' : '#A85B40';
   for (let rep = -1; rep <= 1; rep++) {
     const ox = rep * 1280 + scrollMid;
+    ctx.fillStyle = isSunset ? '#6E352E' : '#A85B40';
     ctx.beginPath();
     ctx.moveTo(ox, 500);
     ctx.lineTo(ox + 140, 335); ctx.lineTo(ox + 360, 335); ctx.lineTo(ox + 440, 405);
@@ -158,36 +200,63 @@ function drawCanyonBackdrop(ctx, t, isSunset) {
     ctx.lineTo(ox + 1080, 392); ctx.lineTo(ox + 1280, 392); ctx.lineTo(ox + 1280, 500);
     ctx.closePath();
     ctx.fill();
+    // Left-facing shaded cliff planes
+    ctx.fillStyle = isSunset ? 'rgba(38,16,22,0.34)' : 'rgba(92,42,26,0.28)';
+    ctx.beginPath();
+    ctx.moveTo(ox + 140, 335); ctx.lineTo(ox + 210, 335); ctx.lineTo(ox + 170, 440); ctx.lineTo(ox + 85, 440);
+    ctx.moveTo(ox + 750, 318); ctx.lineTo(ox + 820, 318); ctx.lineTo(ox + 785, 440); ctx.lineTo(ox + 700, 440);
+    ctx.fill();
   }
 
-  // Cohesive 2-layer Lithograph Steam Plume (unified billowing silhouette, zero soap-bubble rings)
+  // Receding Wooden Telegraph Poles & Sagging Wires whipping past in parallax
+  const poleScroll = (t * 140) % 280;
+  ctx.strokeStyle = isSunset ? 'rgba(52,26,22,0.52)' : 'rgba(72,42,28,0.44)';
+  ctx.lineWidth = 2.6;
+  for (let px = -280 + poleScroll; px < 1420; px += 280) {
+    ctx.beginPath();
+    ctx.moveTo(px, 342); ctx.lineTo(px, 518);
+    ctx.moveTo(px - 12, 354); ctx.lineTo(px + 12, 354);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px - 10, 354);
+    ctx.quadraticCurveTo(px + 140, 374, px + 270, 354);
+    ctx.stroke();
+    ctx.lineWidth = 2.6;
+  }
+
+  // Volumetric Seamless Billowing Bezier Steam Plume + Drifting Embers
   ctx.save();
-  const puffs = [];
+  ctx.fillStyle = isSunset ? 'rgba(156, 102, 92, 0.44)' : 'rgba(156, 170, 166, 0.44)';
+  ctx.beginPath();
+  ctx.moveTo(78, 304);
+  ctx.bezierCurveTo(150, 256, 320, 198, 520, 158);
+  ctx.bezierCurveTo(680, 128, 810, 118, 910, 114);
+  ctx.bezierCurveTo(860, 156, 680, 186, 500, 208);
+  ctx.bezierCurveTo(320, 232, 160, 278, 78, 304);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = isSunset ? 'rgba(252, 224, 178, 0.72)' : 'rgba(250, 242, 223, 0.86)';
+  ctx.beginPath();
+  for (let i = 0; i <= 26; i++) {
+    const p = i / 26;
+    const wx = 82 + p * 810;
+    const wy = 294 - Math.pow(p, 0.62) * 194 + Math.sin(p * 15) * 6;
+    const wr = 15 + p * 28 + Math.sin(p * 23) * 5;
+    ctx.moveTo(wx + wr, wy);
+    ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+  }
+  ctx.fill();
+
   for (let i = 0; i < 14; i++) {
-    const prog = i / 13;
-    const px = 82 + prog * 790 + Math.sin(t * 1.6 + i) * 5;
-    const py = 296 - Math.pow(prog, 0.58) * 198 + Math.sin(prog * 6 + t * 1.3) * 7;
-    const pr = 16 + prog * 30;
-    puffs.push({ px, py, pr });
+    const prog = ((i * 0.13) + t * 0.25) % 1;
+    const ex = 86 + prog * 620;
+    const ey = 292 - Math.pow(prog, 0.65) * 185 + Math.sin(i * 4.1 + t * 5) * 14;
+    ctx.fillStyle = i % 2 === 0 ? '#FF7A2F' : '#FFD166';
+    ctx.globalAlpha = (1 - prog) * 0.85;
+    ctx.beginPath(); ctx.arc(ex, ey, 2.2 + (1 - prog) * 2, 0, Math.PI * 2); ctx.fill();
   }
-  // Pass 1: Warm ochre shadow underside
-  ctx.globalAlpha = isSunset ? 0.42 : 0.48;
-  ctx.fillStyle = isSunset ? '#B86E52' : '#CFAF86';
-  ctx.beginPath();
-  for (const p of puffs) {
-    ctx.moveTo(p.px + p.pr, p.py + 8);
-    ctx.arc(p.px, p.py + 8, p.pr * 0.96, 0, Math.PI * 2);
-  }
-  ctx.fill();
-  // Pass 2: Sunlit cream lithograph cloud crown
-  ctx.globalAlpha = isSunset ? 0.56 : 0.72;
-  ctx.fillStyle = isSunset ? '#F9D6A4' : '#FAF2DE';
-  ctx.beginPath();
-  for (const p of puffs) {
-    ctx.moveTo(p.px + p.pr, p.py);
-    ctx.arc(p.px, p.py, p.pr, 0, Math.PI * 2);
-  }
-  ctx.fill();
   ctx.restore();
 
   // Monumental Sunlit Sandstone Viaduct Parapet & Arches (y: 516..544)
@@ -264,14 +333,22 @@ function drawThreeCarTrain(ctx, combat, t) {
   ctx.fillStyle = '#D4A24C';
   ctx.fillRect(62, 310, 32, 9); ctx.strokeRect(62, 310, 32, 9);
 
-  // Cylindrical iron boiler barrel
+  // Cylindrical iron boiler barrel + Brass Steam Dome & Headlamp Glow Cone
   ctx.fillStyle = '#2E2623';
   ctx.beginPath(); ctx.roundRect(56, 374, 88, 108, 10); ctx.fill(); ctx.stroke();
+  // Brass steam dome atop boiler
+  ctx.fillStyle = '#D4A24C';
+  ctx.beginPath(); ctx.arc(114, 374, 15, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
   // Brass boiler bands
   ctx.fillStyle = '#C89B4B';
   ctx.fillRect(72, 374, 6, 108);
   ctx.fillRect(108, 374, 6, 108);
-  // Headlight glow
+  // Headlamp glow cone
+  const beam = ctx.createRadialGradient(54, 404, 4, 30, 404, 44);
+  beam.addColorStop(0, 'rgba(255,238,168,0.68)');
+  beam.addColorStop(1, 'rgba(255,238,168,0)');
+  ctx.fillStyle = beam;
+  ctx.beginPath(); ctx.arc(46, 404, 38, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#FFE799';
   ctx.beginPath(); ctx.arc(54, 404, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   // Iron Cowcatcher
@@ -301,20 +378,39 @@ function drawThreeCarTrain(ctx, combat, t) {
     const col = carColors[idx];
     const w = b.right - b.left;
 
-    // Car body (y: 408..486)
-    ctx.fillStyle = col.body;
+    // 3D-Lit Painterly Car Body (sunlit top lacquer -> deep shadow underbelly)
+    const carGrad = ctx.createLinearGradient(0, 408, 0, 486);
+    carGrad.addColorStop(0, col.body);
+    carGrad.addColorStop(0.65, col.body);
+    carGrad.addColorStop(1, col.trim);
+    ctx.fillStyle = carGrad;
     ctx.beginPath();
     ctx.roundRect(b.left, 408, w, 78, 5);
     ctx.fill();
     ctx.strokeStyle = '#1F1712';
     ctx.lineWidth = 2.2;
     ctx.stroke();
-    drawCrosshatch(ctx, b.left + 4, 448, w - 8, 34, -0.5, 6, 'rgba(24,14,10,0.16)');
+    drawCrosshatch(ctx, b.left + 4, 452, w - 8, 30, -0.5, 6, 'rgba(24,14,10,0.16)');
 
     // Sunlit timber/steel roof deck lip (y: 404..414)
     ctx.fillStyle = '#3B2B22';
     ctx.fillRect(b.left - 3, 404, w + 6, 9);
     ctx.strokeRect(b.left - 3, 404, w + 6, 9);
+
+    // Vertical wood-plank seams & warm glowing arched carriage windows on flanks
+    ctx.strokeStyle = 'rgba(28,16,10,0.28)';
+    ctx.lineWidth = 1;
+    for (let sx = b.left + 20; sx < b.right - 12; sx += 24) {
+      ctx.beginPath(); ctx.moveTo(sx, 416); ctx.lineTo(sx, 480); ctx.stroke();
+    }
+    // Glowing arched windows positioned cleanly on car outer flanks (away from center HP/Nameplate)
+    const winXs = [b.left + 26, b.right - 46];
+    for (const wx of winXs) {
+      ctx.fillStyle = '#F5B952';
+      ctx.beginPath(); ctx.roundRect(wx, 424, 20, 24, [10, 10, 2, 2]); ctx.fill();
+      ctx.strokeStyle = '#261A13'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(wx + 10, 424); ctx.lineTo(wx + 10, 448); ctx.moveTo(wx, 436); ctx.lineTo(wx + 20, 436); ctx.stroke();
+    }
 
     // Cream & brass horizontal pinstripes
     ctx.fillStyle = '#E8C574';
@@ -366,7 +462,7 @@ function drawThreeCarTrain(ctx, combat, t) {
       ctx.fillText('▲ BLAST ZONE', b.center, tagY + 11.5);
     }
 
-    // Bogies & Rotating Spoked Wheels (y = 500, r = 16)
+    // Bogies, Rotating Spoked Wheels & Steel Connecting Rods (y = 500, r = 16)
     ctx.fillStyle = '#221C1A';
     ctx.fillRect(b.left + 28, 486, 84, 12);
     ctx.fillRect(b.right - 112, 486, 84, 12);
@@ -374,11 +470,32 @@ function drawThreeCarTrain(ctx, combat, t) {
     drawSpokedWheel(ctx, b.left + 92, 500, 16, wheelAngle);
     drawSpokedWheel(ctx, b.right - 92, 500, 16, wheelAngle);
     drawSpokedWheel(ctx, b.right - 48, 500, 16, wheelAngle);
+    // Animated brass/steel coupling connecting rods + rail-friction speed sparks
+    const rodDx = Math.cos(wheelAngle) * 7;
+    const rodDy = Math.sin(wheelAngle) * 7;
+    ctx.strokeStyle = '#C9CFD4'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(b.left + 48 + rodDx, 500 + rodDy); ctx.lineTo(b.left + 92 + rodDx, 500 + rodDy);
+    ctx.moveTo(b.right - 92 + rodDx, 500 + rodDy); ctx.lineTo(b.right - 48 + rodDx, 500 + rodDy);
+    ctx.stroke();
+    // Fiery rail-friction sparks trailing right off the speeding wheels
+    ctx.strokeStyle = '#FFD166'; ctx.lineWidth = 1.6;
+    for (const wx of [b.left + 92, b.right - 48]) {
+      ctx.beginPath();
+      ctx.moveTo(wx + 8, 515); ctx.lineTo(wx + 24, 511);
+      ctx.moveTo(wx + 12, 516); ctx.lineTo(wx + 32, 514);
+      ctx.stroke();
+    }
   });
 
-  // Locomotive front wheels + glowing Redline firebox sparks
+  // Locomotive front drive wheels + heavy piston rod + glowing Redline firebox sparks
   drawSpokedWheel(ctx, 84, 500, 16, wheelAngle);
   drawSpokedWheel(ctx, 122, 500, 16, wheelAngle);
+  ctx.strokeStyle = '#E8C574'; ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(84 + Math.cos(wheelAngle) * 7, 500 + Math.sin(wheelAngle) * 7);
+  ctx.lineTo(122 + Math.cos(wheelAngle) * 7, 500 + Math.sin(wheelAngle) * 7);
+  ctx.stroke();
   if (redline) {
     ctx.fillStyle = 'rgba(255, 168, 52, 0.35)';
     ctx.beginPath(); ctx.arc(138, 466, 26 + Math.sin(t * 10) * 4, 0, Math.PI * 2); ctx.fill();
@@ -530,6 +647,20 @@ function drawIntentBadge(ctx, enemy, x, isBoss) {
   ctx.fillStyle = '#2B1D14';
   ctx.font = '700 8.8px "Trebuchet MS", sans-serif';
   ctx.fillText(subText, x, y + 30.5, w - 10);
+
+  // 2-Turn Lookahead Micro-Pill (NEXT TURN intent preview for deep planning!)
+  if (enemy.nextIntent) {
+    const ni = enemy.nextIntent;
+    const nxtLabel = ni.kind === 'car_blast' ? `NEXT: BLAST ${ni.val}`
+      : ni.kind === 'block' ? `NEXT: DEF +${ni.val}`
+      : ni.kind === 'block_attack' ? `NEXT: ATK ${ni.val} + DEF`
+      : ni.hits > 1 ? `NEXT: ATK ${ni.val}×${ni.hits}` : `NEXT: ATK ${ni.val}`;
+    ctx.fillStyle = 'rgba(38,24,16,0.82)';
+    ctx.beginPath(); ctx.roundRect(x - 52, y + h + 3, 104, 15, 3); ctx.fill();
+    ctx.fillStyle = '#E8D5B0';
+    ctx.font = '700 8.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(nxtLabel, x, y + h + 11);
+  }
   ctx.restore();
 }
 
@@ -787,12 +918,31 @@ export function renderCombatScene(ctx, run, t, hitZones) {
   const heroX = positions.get('hero') ?? CAR_BOUNDS[combat.heroCar].center;
   const incoming = getIncomingHeroDamage(combat);
 
-  // Hero Actor & HP Bar
+  // Hero Actor & HP Bar + Active Synergy & Tactical Threat Badges
   drawHeroCharacter(ctx, heroX, 408, t, { lunge: combat.heroLunge, hurt: combat.heroHurt });
   const heroStatuses = [];
+  if (incoming > 0) {
+    const net = Math.max(0, incoming - combat.heroBlock);
+    heroStatuses.push({ text: net > 0 ? `IN ${incoming} (${net} NET)` : `IN ${incoming} · SAFE`, bg: net > 0 ? '#9E1B1B' : '#256B66' });
+  }
+  if (combat.powers.redlineBonusDmg) heroStatuses.push({ text: `PISTONS +${combat.powers.redlineBonusDmg}`, bg: '#B07A1C' });
   if (combat.heroPlating > 0) heroStatuses.push({ text: `PLATE ${combat.heroPlating}`, bg: '#256B66' });
-  if (incoming > 0) heroStatuses.push({ text: `IN ${incoming}`, bg: '#8F1E16' });
   drawActorHpBar(ctx, heroX, run.hp, run.maxHp, combat.heroBlock, heroStatuses, incoming, 0);
+
+  // Subtle Top-Center Tactical Banner showing active Boiler Redline + Car-Blast Dodge Synergy!
+  if (isBoilerRedline(combat.psi, combat.relics) || getHazardousCars(combat).has(combat.heroCar)) {
+    const hazOnHero = getHazardousCars(combat).has(combat.heroCar);
+    const msg = hazOnHero
+      ? `REDLINE +50% DMG  ·  DASH OFF CAR ${combat.heroCar + 1} TO DODGE BLAST`
+      : `REDLINE ACTIVE (+50% ATTACK DMG)  ·  ${100 - combat.psi} PSI TO BLOWOUT`;
+    const bw = 428;
+    drawRivetedPlate(ctx, 640 - bw * 0.5, 56, bw, 24, 'rgba(36,22,14,0.88)', '#E8B34A', 5);
+    ctx.fillStyle = '#FFE8A3';
+    ctx.font = '800 10.5px "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(msg, 640, 68.5);
+  }
 
   // Enemies, Intents & HP Bars
   const activeIdx = combat.selectedCardIdx >= 0 ? combat.selectedCardIdx : combat.hoveredCardIdx;
